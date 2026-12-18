@@ -113,12 +113,13 @@ function addMessage(text, sender) {
     
     const icon = sender === 'bot' ? 'fas fa-robot' : 'fas fa-user';
     
-    messageDiv.innerHTML = `
-        <i class="${icon}"></i>
-        <div class="message-content">
-            ${text}
-        </div>
-    `;
+    const iconElement = document.createElement('i');
+    iconElement.className = icon;
+    const content = document.createElement('div');
+    content.className = 'message-content';
+    content.textContent = text;
+    messageDiv.appendChild(iconElement);
+    messageDiv.appendChild(content);
     
     chatMessages.appendChild(messageDiv);
     chatMessages.scrollTop = chatMessages.scrollHeight;
