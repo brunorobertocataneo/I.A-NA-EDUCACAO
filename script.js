@@ -13,21 +13,23 @@ function scrollToSection(sectionId) {
 document.addEventListener('DOMContentLoaded', function() {
     const navToggle = document.querySelector('.nav-toggle');
     const navMenu = document.querySelector('.nav-menu');
-    
-    if (navToggle && navMenu) {
-        navToggle.addEventListener('click', function() {
-            navMenu.classList.toggle('active');
-            navToggle.classList.toggle('active');
-        });
+    if (!navToggle || !navMenu) return;
+
+    function setOpen(aberto) {
+        navMenu.classList.toggle('active', aberto);
+        navToggle.classList.toggle('active', aberto);
+        navToggle.setAttribute('aria-expanded', String(aberto));
     }
-    
-    // Fechar menu ao clicar em um link
-    const navLinks = document.querySelectorAll('.nav-menu a');
-    navLinks.forEach(link => {
-        link.addEventListener('click', function() {
-            navMenu.classList.remove('active');
-            navToggle.classList.remove('active');
-        });
+
+    navToggle.addEventListener('click', () => setOpen(!navMenu.classList.contains('active')));
+    navMenu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => setOpen(false));
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !navMenu.classList.contains('active')) return;
+        const focoNoMenu = navMenu.contains(document.activeElement);
+        setOpen(false);
+        if (focoNoMenu) navToggle.focus();
     });
 });
 
