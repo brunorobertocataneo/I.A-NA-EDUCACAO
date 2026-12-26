@@ -135,11 +135,11 @@ function getAIResponse(message) {
     }
     
     // Respostas padrão baseadas em palavras-chave
-    if (lowerMessage.includes('oi') || lowerMessage.includes('olá') || lowerMessage.includes('hello')) {
+    if (/(^|[^\p{L}\p{N}])(?:oi|olá|hello)(?=$|[^\p{L}\p{N}])/u.test(lowerMessage)) {
         return "Olá! Sou seu assistente educacional. Como posso ajudar você hoje?";
     }
     
-    if (lowerMessage.includes('ia') || lowerMessage.includes('inteligência artificial')) {
+    if (/(^|[^\p{L}\p{N}])ia(?=$|[^\p{L}\p{N}])/u.test(lowerMessage) || lowerMessage.includes('inteligência artificial')) {
         return "A Inteligência Artificial na educação é uma tecnologia que personaliza o aprendizado, automatiza tarefas e cria experiências educacionais mais eficientes e adaptativas.";
     }
     
