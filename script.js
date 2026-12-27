@@ -268,7 +268,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Modal para informações detalhadas
-function createModal(title, content) {
+function createModal(title, content, trigger) {
     const modal = document.createElement('div');
     modal.className = 'modal';
     modal.style.cssText = `
@@ -287,6 +287,9 @@ function createModal(title, content) {
     `;
     
     const modalContent = document.createElement('div');
+    modalContent.setAttribute('role', 'dialog');
+    modalContent.setAttribute('aria-modal', 'true');
+    modalContent.setAttribute('aria-label', title);
     modalContent.style.cssText = `
         background: white;
         padding: 2rem;
@@ -302,14 +305,32 @@ function createModal(title, content) {
     modalContent.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
             <h3 style="margin: 0; color: #1e293b;">${title}</h3>
-            <button onclick="this.closest('.modal').remove()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
+            <button type="button" aria-label="Fechar detalhes" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
         </div>
         <div style="color: #64748b; line-height: 1.6;">${content}</div>
     `;
     
     modal.appendChild(modalContent);
     document.body.appendChild(modal);
-    
+
+    const closeButton = modalContent.querySelector('button');
+    const closeModal = () => {
+        modal.remove();
+        trigger.focus();
+    };
+    closeButton.addEventListener('click', closeModal);
+    closeButton.focus();
+
+    modal.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeModal();
+        } else if (event.key === 'Tab') {
+            event.preventDefault();
+            closeButton.focus();
+        }
+    });
+
     // Animar entrada
     setTimeout(() => {
         modal.style.opacity = '1';
@@ -319,7 +340,7 @@ function createModal(title, content) {
     // Fechar ao clicar fora
     modal.addEventListener('click', function(e) {
         if (e.target === modal) {
-            modal.remove();
+            closeModal();
         }
     });
 }
@@ -329,10 +350,19 @@ document.addEventListener('DOMContentLoaded', function() {
     const cards = document.querySelectorAll('.feature-card, .app-card, .challenge-card');
     cards.forEach(card => {
         card.style.cursor = 'pointer';
-        card.addEventListener('click', function() {
-            const title = this.querySelector('h3').textContent;
-            const content = this.querySelector('p').textContent;
-            createModal(title, content);
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-haspopup', 'dialog');
+        const open = () => {
+            const title = card.querySelector('h3').textContent;
+            const content = card.querySelector('p').textContent;
+            createModal(title, content, card);
+        };
+        card.addEventListener('click', open);
+        card.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            if (!event.repeat) open();
         });
     });
 });
