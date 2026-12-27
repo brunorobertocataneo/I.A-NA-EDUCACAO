@@ -46,26 +46,21 @@ window.addEventListener('scroll', function() {
 });
 
 // Animação de entrada dos elementos
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-};
+if (typeof IntersectionObserver === 'function') {
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('fade-in-up');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
-const observer = new IntersectionObserver(function(entries) {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('fade-in-up');
-        }
+    document.addEventListener('DOMContentLoaded', () => {
+        const elements = document.querySelectorAll('.feature-card, .content-item, .app-card, .challenge-card, .future-card');
+        elements.forEach(element => observer.observe(element));
     });
-}, observerOptions);
-
-// Observar elementos para animação
-document.addEventListener('DOMContentLoaded', function() {
-    const animatedElements = document.querySelectorAll('.feature-card, .content-item, .app-card, .challenge-card, .future-card');
-    animatedElements.forEach(el => {
-        observer.observe(el);
-    });
-});
+}
 
 // Chat interativo
 const chatMessages = [
