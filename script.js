@@ -159,8 +159,8 @@ function getAIResponse(message) {
 document.addEventListener('DOMContentLoaded', function() {
     const chatInput = document.getElementById('chatInput');
     if (chatInput) {
-        chatInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
+        chatInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.isComposing) {
                 sendMessage();
             }
         });
