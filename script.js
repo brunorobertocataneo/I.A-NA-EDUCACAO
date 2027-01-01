@@ -185,7 +185,8 @@ function animateCounter(element, target, duration = 2000) {
 
 // Efeito de parallax suave
 window.addEventListener('scroll', function() {
-    const scrolled = window.pageYOffset;
+    const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scrolled = reduzir ? 0 : window.pageYOffset;
     const parallaxElements = document.querySelectorAll('.floating-card');
     
     parallaxElements.forEach((element, index) => {
@@ -259,7 +260,7 @@ function typeWriter(element, text, speed = 100) {
 // Aplicar efeito de digitação ao carregar a página
 document.addEventListener('DOMContentLoaded', function() {
     const heroTitle = document.querySelector('.hero-title');
-    if (heroTitle) {
+    if (heroTitle && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const originalText = heroTitle.textContent;
         setTimeout(() => {
             typeWriter(heroTitle, originalText, 50);
