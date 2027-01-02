@@ -242,18 +242,28 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Efeito de digitação para o título
-function typeWriter(element, text, speed = 100) {
-    let i = 0;
-    element.innerHTML = '';
-    
-    function type() {
-        if (i < text.length) {
-            element.innerHTML += text.charAt(i);
-            i++;
-            setTimeout(type, speed);
-        }
+function typeWriter(element, speed = 100) {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const trechos = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const texto = node.nodeValue.trim();
+        if (texto) trechos.push({ node, texto: Array.from(texto) });
     }
-    
+    for (const trecho of trechos) trecho.node.nodeValue = '';
+
+    let trechoAtual = 0;
+    let letra = 0;
+    function type() {
+        const trecho = trechos[trechoAtual];
+        if (!trecho) return;
+
+        trecho.node.nodeValue += trecho.texto[letra++];
+        if (letra === trecho.texto.length) {
+            trechoAtual++;
+            letra = 0;
+        }
+        if (trechoAtual < trechos.length) setTimeout(type, speed);
+    }
     type();
 }
 
@@ -261,9 +271,8 @@ function typeWriter(element, text, speed = 100) {
 document.addEventListener('DOMContentLoaded', function() {
     const heroTitle = document.querySelector('.hero-title');
     if (heroTitle && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const originalText = heroTitle.textContent;
         setTimeout(() => {
-            typeWriter(heroTitle, originalText, 50);
+            typeWriter(heroTitle, 50);
         }, 500);
     }
 });
